@@ -31,6 +31,16 @@ export function formatDate(iso: string, locale: Locale): string {
     .format(new Date(Date.UTC(y, m - 1, d)))
 }
 
+/** "1–10 decembrie 2026" / "1 – 10 December 2026": the month and year only once when they're shared */
+export function formatDateRange(start: string, end: string, locale: Locale): string {
+  const day = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number)
+    return new Date(Date.UTC(y, m - 1, d))
+  }
+  return new Intl.DateTimeFormat(dateFormats[locale], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .formatRange(day(start), day(end))
+}
+
 export function formatPrice(amount: number, currency: string, locale: Locale): string {
   return new Intl.NumberFormat(dateFormats[locale], { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount)
 }

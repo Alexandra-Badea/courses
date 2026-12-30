@@ -6,7 +6,8 @@ import site from '@/content/site.json'
 import { courses, getCourse, hoursLive, type Course, type NoteColour } from '@/content/courses'
 import { getDictionary } from '@/content/dictionary'
 import { Ladybug } from '@/components/ladybug'
-import { formatDate, formatPrice, href, isLocale, type Locale } from '@/lib/i18n'
+import { href, isLocale, type Locale } from '@/lib/i18n'
+import { getOffer, shortTitle, type Offer } from '@/lib/offer'
 
 export const dynamicParams = false
 
@@ -49,6 +50,7 @@ export default async function CoursePage({ params }: { params: Params }) {
   const t = getDictionary(locale)
   const colour = noteBg[course.colour]
   const described = new Set(course.tools.map((tool) => tool.name))
+  const offer = getOffer(course, locale)
 
   const facts = [
     { k: t.course.facts.audience, v: course.audience[locale] },
@@ -84,11 +86,30 @@ export default async function CoursePage({ params }: { params: Params }) {
               </div>
             ))}
           </dl>
+          {/* On phones the enrol box is below the programme, so its essentials are repeated here */}
+          <div className="mt-8 flex flex-col gap-4 rounded-2xl bg-card/85 p-5 shadow-[0_10px_24px_-18px_rgb(23_37_31/0.6)] sm:flex-row sm:items-center sm:justify-between lg:hidden">
+            {offer ? (
+              <p>
+                <span className="block text-sm text-ink-soft">{t.enrol.nextGroup}</span>
+                <span className="font-semibold">
+                  {offer.dates} · {offer.price} · {offer.placesShort}
+                </span>
+              </p>
+            ) : (
+              <p className="text-ink-soft">{t.enrol.noGroupShort}</p>
+            )}
+            <a href="#enrol" className="btn btn-bug shrink-0">
+              {offer && !offer.full ? t.nav.enrol : t.enrol.jump}
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
+                <path d="M10 4v11m-4.5-4.5L10 15l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+          </div>
         </div>
       </section>
 
-      <div className="wrap grid gap-14 py-14 sm:py-20 lg:grid-cols-[1fr_21rem] lg:gap-14">
-        <div className="min-w-0 space-y-20">
+      <div className="wrap grid gap-14 py-12 sm:py-20 lg:grid-cols-[1fr_21rem] lg:gap-14">
+        <div className="min-w-0 space-y-16 sm:space-y-20">
           <section aria-labelledby="program-title">
             <h2 id="program-title" className="text-[2.2rem] sm:text-[2.9rem]">
               {t.course.programTitle}
@@ -219,20 +240,73 @@ export default async function CoursePage({ params }: { params: Params }) {
           </div>
         </div>
 
-        <EnrolBox course={course} locale={locale} />
+        <EnrolBox course={course} offer={offer} locale={locale} />
       </div>
     </>
   )
 }
 
-function EnrolBox({ course, locale }: { course: Course; locale: Locale }) {
-  const t = getDictionary(locale)
+type Kind = 'request' | 'pay' | 'ask' | 'full'
+
+const mailto = (subject: string, body: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+
+/** Where the enrol button goes: the payment link, or an email that already says the course, dates, price and places */
+function enrolAction(kind: Kind, course: Course, offer: Offer | null, locale: Locale) {
+  const t = getDictionary(locale).enrol
   const title = course.title[locale]
   const group = course.nextGroup
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.enrol.subject(title))}&body=${encodeURIComponent(t.enrol.body(title))}`
+  const ask = { href: mailto(t.subjectAsk(title), t.bodyAsk(title)), label: t.ask, note: t.askNote }
+  if (!offer || !group) return ask
+  switch (kind) {
+    case 'pay':
+      return { href: course.paymentLink!, label: t.pay, note: t.payNote }
+    case 'full':
+      return { href: mailto(t.subjectAsk(title), t.bodyFull(title, offer.dates)), label: t.waitlist, note: t.askNote }
+    case 'request':
+      return {
+        href: mailto(
+          t.subject(title),
+          t.body([
+            `${t.course}: ${title}`,
+            `${t.nextGroup}: ${offer.dates}`,
+            `${t.schedule}: ${offer.schedule}`,
+            `${t.price}: ${offer.price}`,
+            `${t.placesWhenSentLabel}: ${t.placesWhenSent(group.placesLeft, group.places)}`,
+          ]),
+        ),
+        label: t.request,
+        note: t.requestNote,
+      }
+    default:
+      return ask
+  }
+}
+
+/**
+ * Everything a visitor needs to decide, before the button: the course, dates, schedule, price and
+ * places left. The enrolment email carries the same lines, and three steps say what happens after.
+ */
+function EnrolBox({ course, offer, locale }: { course: Course; offer: Offer | null; locale: Locale }) {
+  const t = getDictionary(locale)
+  const group = course.nextGroup
+  const kind: Kind = !offer || !group ? 'ask' : offer.full ? 'full' : course.paymentLink ? 'pay' : 'request'
+  const action = enrolAction(kind, course, offer, locale)
+
+  const rows = [
+    { k: t.enrol.course, v: shortTitle(course, locale) },
+    ...(offer
+      ? [
+          { k: t.enrol.nextGroup, v: offer.dates },
+          { k: t.enrol.schedule, v: offer.schedule },
+          { k: t.enrol.price, v: offer.price, big: true },
+          { k: t.enrol.places, v: offer.places },
+        ]
+      : []),
+    { k: t.verify.hours, v: t.verify.hoursValue(hoursLive(course), course.hoursPractice) },
+  ]
 
   return (
-    <aside aria-labelledby="enrol-title" className="lg:sticky lg:top-24 lg:self-start">
+    <aside id="enrol" aria-labelledby="enrol-title" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
       <div className="relative">
         <Ladybug className="absolute -top-6 right-5 z-10 size-12 rotate-[20deg] drop-shadow-[0_2px_2px_rgb(23_37_31/0.3)]" />
         <div className="card overflow-hidden shadow-[0_18px_40px_-28px_rgb(23_37_31/0.5)]">
@@ -241,46 +315,33 @@ function EnrolBox({ course, locale }: { course: Course; locale: Locale }) {
               {t.enrol.title}
             </h2>
           </div>
-          <dl className="space-y-4 px-6 py-5">
-            <div>
-              <dt className="text-sm text-ink-soft">{t.enrol.nextGroup}</dt>
-              <dd className="mt-0.5 font-semibold">
-                {group ? `${formatDate(group.start, locale)} – ${formatDate(group.end, locale)}` : <span className="font-normal">{t.enrol.noGroup}</span>}
-              </dd>
-            </div>
-            {group && (
-              <div>
-                <dt className="text-sm text-ink-soft">{t.enrol.schedule}</dt>
-                <dd className="mt-0.5 font-semibold">{group.schedule[locale]}</dd>
+          {!offer && <p className="border-b border-line px-6 pt-5 pb-4">{t.enrol.noGroup}</p>}
+          <dl className="space-y-3.5 px-6 py-5">
+            {rows.map((r) => (
+              <div key={r.k}>
+                <dt className="text-sm text-ink-soft">{r.k}</dt>
+                <dd className={`mt-0.5 font-semibold ${r.big ? 'font-display text-2xl' : ''}`}>{r.v}</dd>
               </div>
-            )}
-            <div>
-              <dt className="text-sm text-ink-soft">{t.enrol.price}</dt>
-              <dd className="mt-0.5 font-semibold">
-                {course.price ? formatPrice(course.price.amount, course.price.currency, locale) : <span className="font-normal">{t.enrol.noPrice}</span>}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-ink-soft">{t.verify.hours}</dt>
-              <dd className="mt-0.5 font-semibold">{t.verify.hoursValue(hoursLive(course), course.hoursPractice)}</dd>
-            </div>
+            ))}
           </dl>
           <div className="border-t border-line px-6 py-5">
-            {course.paymentLink ? (
-              <>
-                <a href={course.paymentLink} className="btn btn-bug w-full" rel="noopener noreferrer">
-                  {t.enrol.pay}
-                </a>
-                <p className="mt-3 text-sm text-ink-soft">{t.enrol.payNote}</p>
-              </>
-            ) : (
-              <>
-                <a href={mailto} className="btn btn-bug w-full">
-                  {t.enrol.request}
-                </a>
-                <p className="mt-3 text-sm text-ink-soft">{t.enrol.requestNote}</p>
-              </>
-            )}
+            <a href={action.href} className={`btn w-full ${kind === 'full' ? 'btn-ink' : 'btn-bug'}`} rel={kind === 'pay' ? 'noopener noreferrer' : undefined}>
+              {action.label}
+            </a>
+            <p className="mt-3 text-sm text-ink-soft">{action.note}</p>
+          </div>
+          <div className="border-t border-line bg-paper px-6 py-5">
+            <h3 className="text-lg font-bold">{t.enrol.nextTitle}</h3>
+            <ol className="mt-3 space-y-3 text-[15px]">
+              {t.enrol.nextSteps[kind].map((step, i) => (
+                <li key={step} className="flex gap-3">
+                  <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold ${noteBg[course.colour]}`}>
+                    {i + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </div>

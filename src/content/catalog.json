@@ -1,5 +1,5 @@
 {
-  "_help": "One entry per course. Fill nextGroup, price and paymentLink when a group opens; leave them null until then. Dates are YYYY-MM-DD. paymentLink can be a Stripe Payment Link; without one, the enrol button opens an email to you.",
+  "_help": "One entry per course. When a group opens, fill nextGroup and price together; leave both null until then. Dates are YYYY-MM-DD. places is the size of the group (no more than maxGroup in site.json); placesLeft is how many are still free: lower it by hand as people enrol, and 0 shows the group as full. paymentLink can be a Stripe Payment Link; without one, the enrol button opens an email to you.",
   "courses": [
     {
       "slug": "ai-everyday",
@@ -63,7 +63,9 @@
       "schedule": {
         "ro": "marți și joi, 18:00–20:00",
         "en": "Tuesdays and Thursdays, 6–8 pm (Romanian time)"
-      }
+      },
+      "places": 8,
+      "placesLeft": 8
     },
     "price": {
       "amount": 250,

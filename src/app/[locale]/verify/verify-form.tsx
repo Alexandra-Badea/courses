@@ -58,7 +58,8 @@ export function VerifyForm({ locale }: { locale: Locale }) {
   )
 }
 
-function Result({ locale, record }: { locale: Locale; record: CertificateRecord }) {
+/** A certificate that was found: who it was issued to, for what, and a link to open it */
+export function Result({ locale, record }: { locale: Locale; record: CertificateRecord }) {
   const t = getDictionary(locale)
   const course = getCourse(record.course)
   const rows = [

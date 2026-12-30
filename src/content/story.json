@@ -1,0 +1,53 @@
+{
+  "_help": "The photo story on the home page: 3 to 6 real photos from a lesson, in order, each with a sentence or two in your own words. Put the photos in public/story/ (JPEG or WebP, about 1600 px wide; the page shows them in landscape 4:3) and list them in frames. position moves the crop, e.g. \"50% 30%\" keeps more of the top. While frames is empty, the section doesn't appear. Only photos you took; no participants' faces, names or screens without their agreement. The _example below has draft captions: rewrite them in your own words.",
+  "frames": [],
+  "_example": {
+    "frames": [
+      {
+        "photo": "/story/1-screen.jpg",
+        "alt": {
+          "ro": "Laptopul deschis pe Zoom, lângă planul sesiunii",
+          "en": "The laptop open on Zoom, next to the session plan"
+        },
+        "text": {
+          "ro": "Înainte de fiecare sesiune mai trec o dată prin plan și deschid exemplele pe care le folosim, ca cele două ore să fie despre lucrul tău, nu despre pregătiri.",
+          "en": "Before every session I go through the plan once more and open the examples we'll use, so the two hours go on your work, not on setting up."
+        }
+      },
+      {
+        "photo": "/story/2-notebook.jpg",
+        "position": "50% 40%",
+        "alt": {
+          "ro": "Caietul cu planul unei sesiuni, scris de mână",
+          "en": "The notebook with a session plan, handwritten"
+        },
+        "text": {
+          "ro": "Fiecare sesiune o plănuiesc întâi pe hârtie: ce înveți, ce încerci și cu ce pleci.",
+          "en": "I plan each session on paper first: what you'll learn, what you'll try, and what you leave with."
+        }
+      },
+      {
+        "photo": "/story/3-coffee.jpg",
+        "alt": {
+          "ro": "O cană de cafea pe birou, cu grupa pe ecran în spate",
+          "en": "A cup of coffee on the desk, with the group on screen behind it"
+        },
+        "text": {
+          "ro": "Cafeaua pe birou, grupa pe ecran. Cea mai mare parte din sesiune, fiecare încearcă pe lecțiile și sarcinile lui, iar eu ajut.",
+          "en": "Coffee on the desk, the group on screen. For most of the session, everyone tries things on their own lessons and tasks, and I help."
+        }
+      },
+      {
+        "photo": "/story/4-prompt-builder.jpg",
+        "alt": {
+          "ro": "Exercițiul cu piesele unui prompt, pe ecranul împărtășit",
+          "en": "The prompt-parts exercise on the shared screen"
+        },
+        "text": {
+          "ro": "Ăsta e exercițiul din prima sesiune: pornim de la o cerere vagă și adăugăm rol, context, sarcină și format, până când AI-ul nu mai ghicește. Îl poți încerca chiar mai jos.",
+          "en": "This is the exercise from session one: we start from a vague request and add role, context, task and format until AI stops guessing. You can try it just below."
+        }
+      }
+    ]
+  }
+}
