@@ -26,14 +26,16 @@ While a course has no group (`null`), its page says the dates and price aren't s
 
 Your name, email, platform and maximum group size are in `src/content/site.json`. The course texts are in `src/content/courses.ts`: titles, the skills printed on the certificate, and for each session what participants learn, the tools used and what they leave with, plus the course's tool list and what participants need, and every other text on the site is in `src/content/dictionary.ts`, Romanian first, English second. The build also stops if a list has a different number of items in Romanian and English.
 
-## The lesson photo story
+## The lesson story
 
-The home page can show a lesson in 3 to 6 real photos, each with a sentence or two in your words, between the courses and the prompt exercise. On a phone the photos follow one another; on a computer the photo stays in place while the sentences scroll past.
+The home page shows a lesson in 3 to 6 pictures, each with a sentence or two in your words, between the courses and the prompt exercise. On a phone the pictures follow one another; on a computer the picture stays in place while the sentences scroll past.
 
-1. Put the photos in `public/story/`: JPEG or WebP, about 1600 px wide, landscape (they're shown at 4:3).
+The four there now are drawings in the site's style: the first session's slide and plan, a notebook, coffee beside the video call, and the real prompt exercise on a laptop screen. Their alt text says they're illustrations. To use your own photos instead:
+
+1. Put them in `public/story/`: WebP or JPEG, about 1600 px wide, landscape (they're shown at 4:3).
 2. List them in `frames` in `src/content/story.json`, in order, each with `alt` (what the photo shows) and `text` (your words), in Romanian and English. `position` moves the crop if needed, e.g. `"50% 30%"`.
 
-The `_example` in that file has draft sentences for a screen, a notebook, a coffee and the prompt exercise: rewrite them in your own words. While `frames` is empty, the section doesn't appear. Use only photos you took, with no participants' faces, names or screens unless they agreed.
+With `frames` empty, the section doesn't appear. Use only photos you took, with no participants' faces, names or screens unless they agreed.
 
 ## Issuing a certificate
 

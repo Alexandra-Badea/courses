@@ -1,51 +1,63 @@
 {
-  "_help": "The photo story on the home page: 3 to 6 real photos from a lesson, in order, each with a sentence or two in your own words. Put the photos in public/story/ (JPEG or WebP, about 1600 px wide; the page shows them in landscape 4:3) and list them in frames. position moves the crop, e.g. \"50% 30%\" keeps more of the top. While frames is empty, the section doesn't appear. Only photos you took; no participants' faces, names or screens without their agreement. The _example below has draft captions: rewrite them in your own words.",
-  "frames": [],
+  "_help": "The lesson story on the home page: 3 to 6 pictures, in order, each with a sentence or two in your own words. The four there now are drawings in the site's style (made from HTML, with the real prompt exercise on the last screen); swap them for your own photos whenever you like. Put pictures in public/story/ (WebP or JPEG, about 1600 px wide; the page shows them in landscape 4:3) and list them in frames. position moves the crop, e.g. \"50% 30%\" keeps more of the top. With frames empty, the section doesn't appear. Photos: only ones you took, with no participants' faces, names or screens unless they agreed, and say in alt what they show.",
+  "frames": [
+    {
+      "photo": "/story/1-screen.webp",
+      "alt": {
+        "ro": "Ilustrație: laptopul deschis la prima sesiune din „AI la clasă”, lângă planul printat și un bilețel cu ora 18:00",
+        "en": "Illustration: the laptop open on the first session of AI in the classroom, next to the printed plan and a note saying 18:00"
+      },
+      "text": {
+        "ro": "Înainte de fiecare sesiune mai trec o dată prin plan și deschid exemplele pe care le folosim, ca cele două ore să fie despre lucrul tău, nu despre pregătiri.",
+        "en": "Before every session I go through the plan once more and open the examples we'll use, so the two hours go on your work, not on setting up."
+      }
+    },
+    {
+      "photo": "/story/2-notebook.webp",
+      "alt": {
+        "ro": "Ilustrație: un caiet deschis cu planul primei sesiuni, scris de mână, și un bilețel: „exemplu cu fotosinteza!”",
+        "en": "Illustration: an open notebook with the first session's plan in handwriting, and a sticky note about a photosynthesis example"
+      },
+      "text": {
+        "ro": "Fiecare sesiune o plănuiesc întâi pe hârtie: ce înveți, ce încerci și cu ce pleci. Din prima sesiune de la „AI la clasă” pleci cu 10 prompturi testate pentru materia ta.",
+        "en": "I plan each session on paper first: what you'll learn, what you'll try, and what you leave with. From the first session of AI in the classroom, you leave with 10 tested prompts for your subject."
+      }
+    },
+    {
+      "photo": "/story/3-coffee.webp",
+      "alt": {
+        "ro": "Ilustrație: o cană de cafea lângă laptop, cu grupa în apelul video, și bilețele colorate",
+        "en": "Illustration: a cup of coffee next to the laptop, with the group on the video call, and coloured sticky notes"
+      },
+      "text": {
+        "ro": "Cafeaua pe birou, grupa pe ecran. Cea mai mare parte din sesiune, fiecare încearcă pe lecțiile și sarcinile lui, iar eu ajut.",
+        "en": "Coffee on the desk, the group on screen. For most of the session, everyone tries things on their own lessons and tasks, and I help."
+      }
+    },
+    {
+      "photo": "/story/4-prompt-builder.webp",
+      "alt": {
+        "ro": "Ilustrație: exercițiul cu piesele unui prompt pe ecranul laptopului, cu promptul complet",
+        "en": "Illustration: the prompt-parts exercise on the laptop screen, with the complete prompt"
+      },
+      "text": {
+        "ro": "Ăsta e exercițiul din prima sesiune: pornim de la o cerere vagă și adăugăm rol, context, sarcină și format, până când AI-ul nu mai ghicește. Îl poți încerca chiar mai jos.",
+        "en": "This is the exercise from session one: we start from a vague request and add role, context, task and format until AI stops guessing. You can try it just below."
+      }
+    }
+  ],
   "_example": {
     "frames": [
       {
-        "photo": "/story/1-screen.jpg",
-        "alt": {
-          "ro": "Laptopul deschis pe Zoom, lângă planul sesiunii",
-          "en": "The laptop open on Zoom, next to the session plan"
-        },
-        "text": {
-          "ro": "Înainte de fiecare sesiune mai trec o dată prin plan și deschid exemplele pe care le folosim, ca cele două ore să fie despre lucrul tău, nu despre pregătiri.",
-          "en": "Before every session I go through the plan once more and open the examples we'll use, so the two hours go on your work, not on setting up."
-        }
-      },
-      {
-        "photo": "/story/2-notebook.jpg",
+        "photo": "/story/5-my-photo.jpg",
         "position": "50% 40%",
         "alt": {
-          "ro": "Caietul cu planul unei sesiuni, scris de mână",
-          "en": "The notebook with a session plan, handwritten"
+          "ro": "Ce se vede în poză",
+          "en": "What the photo shows"
         },
         "text": {
-          "ro": "Fiecare sesiune o plănuiesc întâi pe hârtie: ce înveți, ce încerci și cu ce pleci.",
-          "en": "I plan each session on paper first: what you'll learn, what you'll try, and what you leave with."
-        }
-      },
-      {
-        "photo": "/story/3-coffee.jpg",
-        "alt": {
-          "ro": "O cană de cafea pe birou, cu grupa pe ecran în spate",
-          "en": "A cup of coffee on the desk, with the group on screen behind it"
-        },
-        "text": {
-          "ro": "Cafeaua pe birou, grupa pe ecran. Cea mai mare parte din sesiune, fiecare încearcă pe lecțiile și sarcinile lui, iar eu ajut.",
-          "en": "Coffee on the desk, the group on screen. For most of the session, everyone tries things on their own lessons and tasks, and I help."
-        }
-      },
-      {
-        "photo": "/story/4-prompt-builder.jpg",
-        "alt": {
-          "ro": "Exercițiul cu piesele unui prompt, pe ecranul împărtășit",
-          "en": "The prompt-parts exercise on the shared screen"
-        },
-        "text": {
-          "ro": "Ăsta e exercițiul din prima sesiune: pornim de la o cerere vagă și adăugăm rol, context, sarcină și format, până când AI-ul nu mai ghicește. Îl poți încerca chiar mai jos.",
-          "en": "This is the exercise from session one: we start from a vague request and add role, context, task and format until AI stops guessing. You can try it just below."
+          "ro": "Una-două propoziții, cu vorbele tale.",
+          "en": "A sentence or two, in your words."
         }
       }
     ]

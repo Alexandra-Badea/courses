@@ -56,7 +56,8 @@ export default async function CoursePage({ params }: { params: Params }) {
     { k: t.course.facts.audience, v: course.audience[locale] },
     { k: t.course.facts.format, v: t.course.facts.formatValue(course.sessions, course.hoursPerSession) },
     { k: t.course.facts.practice, v: t.course.facts.practiceValue(course.hoursPractice) },
-    { k: t.course.facts.group, v: t.course.facts.groupValue },
+    // The next group's own size when there is one, otherwise the most any group takes
+    { k: t.course.facts.group, v: course.nextGroup ? t.course.facts.groupOf(course.nextGroup.places) : t.course.facts.groupValue },
     { k: t.course.facts.platform, v: site.platform },
   ]
 

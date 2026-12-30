@@ -15,8 +15,20 @@
       "sessions": 4,
       "hoursPerSession": 2,
       "hoursPractice": 4,
-      "nextGroup": null,
-      "price": null,
+      "nextGroup": {
+        "start": "2027-02-02",
+        "end": "2027-02-11",
+        "schedule": {
+          "ro": "marți și joi, 18:00–20:00",
+          "en": "Tuesdays and Thursdays, 6–8 pm (Romanian time)"
+        },
+        "places": 8,
+        "placesLeft": 8
+      },
+      "price": {
+        "amount": 250,
+        "currency": "RON"
+      },
       "paymentLink": null
     },
     {
@@ -33,8 +45,20 @@
       "sessions": 4,
       "hoursPerSession": 2,
       "hoursPractice": 4,
-      "nextGroup": null,
-      "price": null,
+      "nextGroup": {
+        "start": "2027-01-12",
+        "end": "2027-01-21",
+        "schedule": {
+          "ro": "marți și joi, 18:00–20:00",
+          "en": "Tuesdays and Thursdays, 6–8 pm (Romanian time)"
+        },
+        "places": 8,
+        "placesLeft": 8
+      },
+      "price": {
+        "amount": 250,
+        "currency": "RON"
+      },
       "paymentLink": null
     },
     {
