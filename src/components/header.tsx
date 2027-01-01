@@ -19,8 +19,9 @@ export function Header({ locale }: { locale: Locale }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
         {t.nav.skip}
       </a>
-      <div className="wrap flex h-16 items-center justify-between gap-4">
-        <Link href={home} className="logo-link shrink-0 rounded-lg">
+      {/* Below 360px wide (small phones) the logo, language switch and button only fit a little smaller */}
+      <div className="wrap flex h-16 items-center justify-between gap-2 min-[22.5rem]:gap-4">
+        <Link href={home} className="logo-link shrink-0 rounded-lg max-[22.5rem]:[&>span]:gap-1.5 max-[22.5rem]:[&>span]:text-lg">
           <Logo />
         </Link>
         <nav aria-label={t.nav.menu} className="hidden md:block">
@@ -34,9 +35,9 @@ export function Header({ locale }: { locale: Locale }) {
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 min-[22.5rem]:gap-2 sm:gap-3">
           <LanguageSwitch locale={locale} label={t.lang.label} tone="ink" />
-          <Link href={`${home}#courses`} className="btn btn-bug px-3.5 py-2.5 text-sm sm:px-4">
+          <Link href={`${home}#courses`} className="btn btn-bug px-3 py-2.5 text-sm min-[22.5rem]:px-3.5 sm:px-4">
             {t.nav.enrol}
           </Link>
         </div>

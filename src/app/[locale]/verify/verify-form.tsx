@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { getCourse } from '@/content/courses'
 import { getDictionary } from '@/content/dictionary'
-import { normalizeCode, useCertificate, type CertificateRecord } from '@/lib/certificates'
-import { formatDate, href, type Locale } from '@/lib/i18n'
+import { normalizeCode, useCertificate } from '@/lib/certificates'
+import { href, type Locale } from '@/lib/i18n'
+import { Result } from '@/components/certificate-result'
 
 export function VerifyForm({ locale }: { locale: Locale }) {
   const t = getDictionary(locale)
@@ -52,47 +52,8 @@ export function VerifyForm({ locale }: { locale: Locale }) {
           <p className="rounded-2xl border-2 border-warn/30 bg-[#fbf1e6] p-5 text-warn">{t.verify.notFound(lookup.code)}</p>
         )}
         {lookup.state === 'error' && <p className="rounded-2xl border-2 border-warn/30 bg-[#fbf1e6] p-5 text-warn">{t.verify.error}</p>}
-        {lookup.state === 'found' && <Result locale={locale} record={lookup.record} />}
+        {lookup.state === 'found' && <Result locale={locale} record={lookup.record} courseTitle={getCourse(lookup.record.course)?.title[locale] ?? lookup.record.course} />}
       </div>
     </>
-  )
-}
-
-function Result({ locale, record }: { locale: Locale; record: CertificateRecord }) {
-  const t = getDictionary(locale)
-  const course = getCourse(record.course)
-  const rows = [
-    { k: t.verify.issuedTo, v: record.name },
-    { k: t.verify.course, v: course ? course.title[locale] : record.course },
-    { k: t.verify.period, v: `${formatDate(record.start, locale)} – ${formatDate(record.end, locale)}` },
-    { k: t.verify.hours, v: t.verify.hoursValue(record.hoursLive, record.hoursPractice) },
-    { k: t.verify.issuedBy, v: t.verify.issuedByValue },
-    { k: t.verify.issuedOn, v: formatDate(record.issued, locale) },
-  ]
-  return (
-    <div className="card overflow-hidden">
-      <div className="flex items-center gap-3 bg-ok px-6 py-4 text-white">
-        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-6">
-          <path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <p className="text-lg font-bold">
-          {t.verify.valid}: <span className="tracking-wide">{record.code}</span>
-        </p>
-      </div>
-      {record.sample && <p className="border-b border-line bg-highlight/40 px-6 py-3 text-sm font-semibold">{t.verify.example}</p>}
-      <dl className="divide-y divide-line px-6">
-        {rows.map((r) => (
-          <div key={r.k} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
-            <dt className="text-ink-soft">{r.k}</dt>
-            <dd className="font-semibold">{r.v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="border-t border-line px-6 py-4">
-        <Link href={`${href(locale, 'certificate')}?code=${encodeURIComponent(record.code)}`} className="link">
-          {t.verify.view}
-        </Link>
-      </div>
-    </div>
   )
 }

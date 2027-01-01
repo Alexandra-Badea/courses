@@ -1,5 +1,6 @@
 import catalog from './catalog.json'
-import type { Locale } from '@/lib/i18n'
+import site from './site.json'
+import { bucharestToday, type Locale } from '@/lib/i18n'
 
 type Text = Record<Locale, string>
 type List = Record<Locale, string[]>
@@ -8,6 +9,10 @@ export interface NextGroup {
   start: string
   end: string
   schedule: Text
+  /** How many people this group takes */
+  places: number
+  /** How many places are still free; lowered by hand as people enrol, 0 when the group is full */
+  placesLeft: number
 }
 
 /** One live session: what is taught, with which tools, and what each participant has at the end of it */
@@ -878,7 +883,7 @@ const texts: Record<string, CourseText> = {
           ro: [
             'Structura unui atelier de 90 de minute: spărgător de gheață, activitate, debriefing, evaluare',
             'Metode non-formale: joc de rol, dezbatere, studiu de caz, stații de lucru',
-            'Be Internet Awesome și jocul Interland, pentru grupurile mai mici',
+            'Be Internet Awesome și jocul Interland, pentru grupurile de copii mai mici',
             'Cum adaptezi atelierul la vârstă și cum gestionezi subiectele sensibile',
             'Feedback de la ceilalți participanți pe planul tău',
           ],
@@ -926,13 +931,67 @@ const texts: Record<string, CourseText> = {
   },
 }
 
+const isDay = (s: unknown): s is string =>
+  typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s)
+const isCount = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
+
+/** Stops the build when a group in catalog.json is half filled in, so the site never shows one without its price or places */
+function checkGroup(c: Omit<Course, keyof CourseText>) {
+  const fail = (problem: string) => {
+    throw new Error(`catalog.json, "${c.slug}": ${problem}`)
+  }
+  const g = c.nextGroup
+  if (c.price && !(c.price.amount > 0 && /^[A-Z]{3}$/.test(c.price.currency))) fail('price needs an amount above 0 and a currency such as "RON" or "EUR"')
+  if (c.price && !g) fail('price is set but nextGroup is null: fill in both, or set both to null')
+  if (!g) return
+  if (!isDay(g.start) || !isDay(g.end)) fail('nextGroup.start and nextGroup.end must be real dates, written YYYY-MM-DD')
+  if (g.end < g.start) fail('nextGroup.end is before nextGroup.start')
+  if (!g.schedule?.ro?.trim() || !g.schedule?.en?.trim()) fail('nextGroup.schedule needs both "ro" and "en"')
+  if (!isCount(g.places) || g.places < 1 || g.places > site.maxGroup) fail(`nextGroup.places must be a whole number from 1 to ${site.maxGroup} (maxGroup in site.json)`)
+  if (!isCount(g.placesLeft) || g.placesLeft > g.places) fail('nextGroup.placesLeft must be a whole number from 0 to nextGroup.places')
+  if (!c.price) fail('this group has dates but no price: add "price" too, so visitors can decide')
+}
+
+/** Romanian and English must list the same number of items, so the two pages say the same thing */
+function checkLanguages(slug: string, text: CourseText) {
+  const lists: [string, List][] = [
+    ['skills', text.skills],
+    ['needs', text.needs],
+    ...text.program.map((s, i): [string, List] => [`session ${i + 1}`, s.learn]),
+  ]
+  for (const [name, list] of lists) {
+    if (list.ro.length !== list.en.length) {
+      throw new Error(`"${slug}", ${name}: ${list.ro.length} items in Romanian but ${list.en.length} in English`)
+    }
+  }
+}
+
+/**
+ * A group is on sale until the day before it starts (Romanian time). From its start date, the site
+ * shows the course as having no group, the same as null in catalog.json. This runs at every build;
+ * components/before-start.tsx does the same in the browser, for the days until the next deploy.
+ */
+const today = bucharestToday()
+
 export const courses: Course[] = catalog.courses.map((c) => {
   const text = texts[c.slug]
   if (!text) throw new Error(`catalog.json lists "${c.slug}", but courses.ts has no text for it`)
   if (text.program.length !== c.sessions) {
     throw new Error(`"${c.slug}" has ${c.sessions} sessions in catalog.json, but ${text.program.length} in courses.ts`)
   }
-  return { ...(c as Omit<Course, keyof CourseText>), ...text }
+  const numbers = c as Omit<Course, keyof CourseText>
+  checkGroup(numbers)
+  checkLanguages(c.slug, text)
+  if (numbers.nextGroup && numbers.nextGroup.start <= today) {
+    if (typeof window === 'undefined') {
+      console.warn(
+        `catalog.json, "${c.slug}": the group starting ${numbers.nextGroup.start} has started, so the site no longer offers it. ` +
+          'Set nextGroup and price to the next group, or both to null.',
+      )
+    }
+    return { ...numbers, nextGroup: null, price: null, paymentLink: null, ...text }
+  }
+  return { ...numbers, ...text }
 })
 
 export function getCourse(slug: string): Course | undefined {

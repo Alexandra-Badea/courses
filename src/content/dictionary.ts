@@ -17,6 +17,7 @@ const RO = {
     facts: [`Sesiuni live pe ${site.platform}`, `Maximum ${ro(site.maxGroup, 'persoane')} într-o grupă`, 'Certificat cu cod de verificare'],
     note: 'asta primești la final',
     bug: 'Buburuza CourseBug: apasă ca să zboare',
+    next: 'Următoarea grupă',
   },
   who: {
     title: 'Pentru cine sunt cursurile',
@@ -42,6 +43,7 @@ const RO = {
     },
     tools: 'Instrumente',
     hours: (n: number) => ro(n, 'ore'),
+    starts: (date: string) => `Începe pe ${date}`,
   },
   tryIt: {
     title: 'Încearcă: cum arată un prompt bun',
@@ -91,6 +93,9 @@ const RO = {
       },
     ],
   },
+  story: {
+    title: 'Cum arată o lecție',
+  },
   steps: {
     title: 'Cum funcționează',
     items: [
@@ -115,6 +120,8 @@ const RO = {
     condition: 'Îl primești dacă participi la cel puțin 3 din cele 4 sesiuni și predai tema finală.',
     verify: 'Verifică un certificat',
     example: 'Vezi un certificat-exemplu',
+    tryTitle: 'Încearcă verificarea',
+    tryText: 'Așa poate verifica oricine certificatul tău. Aici o faci cu codul certificatului-exemplu, care nu aparține unei persoane reale.',
   },
   about: {
     title: 'Despre mine',
@@ -169,24 +176,65 @@ const RO = {
       practiceValue: (h: number) => `${ro(h, 'ore')} de exerciții și tema finală`,
       group: 'Grupă',
       groupValue: `maximum ${ro(site.maxGroup, 'persoane')}`,
+      groupOf: (n: number) => ro(n, 'persoane'),
       platform: 'Platformă',
       audience: 'Pentru',
     },
   },
   enrol: {
     title: 'Înscriere',
+    jump: 'Date, preț și înscriere',
+    course: 'Cursul',
     nextGroup: 'Următoarea grupă',
-    noGroup: 'Datele următoarei grupe se anunță în curând. Trimite-mi o cerere și îți scriu când le stabilim.',
+    noGroup: 'Datele și prețul următoarei grupe nu sunt stabilite încă. Întreabă-mă și îți scriu imediat ce le stabilesc.',
+    noGroupShort: 'Datele și prețul următoarei grupe nu sunt stabilite încă.',
     schedule: 'Program',
     price: 'Preț',
-    noPrice: 'Anunțat odată cu datele grupei',
+    places: 'Locuri',
+    placesValue: (left: number, total: number) =>
+      left === 0 ? 'Grupa e completă' : left === total ? ro(total, 'locuri') : left === 1 ? `Mai este 1 loc din ${total}` : `Mai sunt ${ro(left, 'locuri')} din ${total}`,
+    placesShort: (left: number) => (left === 0 ? 'grupă completă' : left === 1 ? '1 loc liber' : `${ro(left, 'locuri')} libere`),
+    placesWhenSent: (left: number, total: number) => `${left} din ${total}`,
+    placesWhenSentLabel: 'Locuri libere când am scris',
     pay: 'Rezervă-ți locul',
-    payNote: 'Plătești online, cu cardul. Îți confirm locul pe email.',
+    payNote: 'Se deschide pagina de plată cu cardul.',
     request: 'Trimite cererea de înscriere',
-    requestNote: 'Se deschide emailul tău cu un mesaj gata completat. Îți confirm locul în răspuns.',
+    requestNote: 'Se deschide emailul tău, cu cursul, datele și prețul deja scrise.',
+    ask: 'Întreabă de următoarea grupă',
+    askNote: 'Se deschide emailul tău, cu un mesaj gata completat.',
+    waitlist: 'Cere un loc în grupa următoare',
     subject: (course: string) => `Înscriere: ${course}`,
-    body: (course: string) =>
-      `Bună, ${site.trainer.split(' ')[0]},\n\nAș vrea să mă înscriu la cursul „${course}”.\n\nNume și prenume:\nȘcoala sau organizația:\nTelefon (opțional):\n\nMulțumesc!`,
+    subjectAsk: (course: string) => `Următoarea grupă: ${course}`,
+    subjectWaitlist: (course: string) => `Listă de așteptare: ${course}`,
+    body: (lines: string[]) =>
+      `Bună, ${site.trainer.split(' ')[0]},\n\nAș vrea să mă înscriu în grupa de mai jos.\n\n${lines.join('\n')}\n\nNume și prenume:\nȘcoala sau organizația:\nCine plătește (eu, școala sau organizația):\nTelefon (opțional):\n\nMulțumesc!`,
+    bodyFull: (course: string, dates: string) =>
+      `Bună, ${site.trainer.split(' ')[0]},\n\nGrupa din ${dates} la cursul „${course}” e completă. Aș vrea un loc în grupa următoare.\n\nNume și prenume:\nȘcoala sau organizația:\n\nMulțumesc!`,
+    bodyAsk: (course: string) =>
+      `Bună, ${site.trainer.split(' ')[0]},\n\nMă interesează cursul „${course}”. Te rog să-mi scrii când stabilești datele și prețul următoarei grupe.\n\nNume și prenume:\nȘcoala sau organizația:\n\nMulțumesc!`,
+    nextTitle: 'Ce urmează',
+    nextSteps: {
+      request: [
+        'Trimiți emailul. Cursul, datele și prețul sunt deja în el; adaugi numele tău.',
+        'Îți răspund ca să-ți confirm locul și îți trimit detaliile de plată.',
+        `Înainte de prima sesiune primești pe email linkul de ${site.platform}.`,
+      ],
+      pay: [
+        'Plătești online, cu cardul.',
+        'Îți confirm locul pe email.',
+        `Înainte de prima sesiune primești pe email linkul de ${site.platform}.`,
+      ],
+      ask: [
+        'Trimiți emailul. În el scrie deja ce curs te interesează.',
+        'Când stabilesc datele și prețul, îți scriu.',
+        'Decizi atunci. Nu rezervi și nu plătești nimic până nu spui da.',
+      ],
+      full: [
+        'Trimiți emailul. În el scrie deja ce curs te interesează.',
+        'Când stabilesc datele grupei următoare, îți scriu.',
+        'Decizi atunci. Nu rezervi și nu plătești nimic până nu spui da.',
+      ],
+    },
   },
   verify: {
     title: 'Verifică un certificat',
@@ -249,6 +297,7 @@ const EN: Dict = {
     facts: [`Live sessions on ${site.platform}`, `${site.maxGroup} people per group at most`, 'Certificate with a verification code'],
     note: 'this is what you get at the end',
     bug: 'The CourseBug ladybug: press to make it fly',
+    next: 'Next group',
   },
   who: {
     title: 'Who the courses are for',
@@ -274,6 +323,7 @@ const EN: Dict = {
     },
     tools: 'Tools',
     hours: (n: number) => `${n} hours`,
+    starts: (date: string) => `Starts ${date}`,
   },
   tryIt: {
     title: 'Try it: what a good prompt looks like',
@@ -323,6 +373,9 @@ const EN: Dict = {
       },
     ],
   },
+  story: {
+    title: 'What a lesson looks like',
+  },
   steps: {
     title: 'How it works',
     items: [
@@ -347,6 +400,8 @@ const EN: Dict = {
     condition: 'You get it if you attend at least 3 of the 4 sessions and hand in the final task.',
     verify: 'Check a certificate',
     example: 'See a sample certificate',
+    tryTitle: 'Try the check',
+    tryText: "This is how anyone can check your certificate. Here you do it with the sample certificate's code, which doesn't belong to a real person.",
   },
   about: {
     title: 'About me',
@@ -401,24 +456,65 @@ const EN: Dict = {
       practiceValue: (h: number) => `${h} hours of exercises and the final task`,
       group: 'Group',
       groupValue: `${site.maxGroup} people at most`,
+      groupOf: (n: number) => `${n} people`,
       platform: 'Platform',
       audience: 'For',
     },
   },
   enrol: {
     title: 'Enrolment',
+    jump: 'Dates, price and enrolment',
+    course: 'Course',
     nextGroup: 'Next group',
-    noGroup: "The next group's dates are coming soon. Send a request and I'll write to you when they're set.",
+    noGroup: "The dates and price for the next group aren't set yet. Ask me and I'll write to you as soon as they are.",
+    noGroupShort: "The dates and price for the next group aren't set yet.",
     schedule: 'Schedule',
     price: 'Price',
-    noPrice: "Announced with the group's dates",
+    places: 'Places',
+    placesValue: (left: number, total: number) =>
+      left === 0 ? 'Group full' : left === total ? `${total} places` : `${left} of ${total} places left`,
+    placesShort: (left: number) => (left === 0 ? 'group full' : left === 1 ? '1 place left' : `${left} places left`),
+    placesWhenSent: (left: number, total: number) => `${left} of ${total}`,
+    placesWhenSentLabel: 'Places left when I wrote',
     pay: 'Book your place',
-    payNote: 'You pay online by card. I confirm your place by email.',
+    payNote: 'Opens the card payment page.',
     request: 'Send an enrolment request',
-    requestNote: 'Opens your email with a ready-made message. I confirm your place in my reply.',
+    requestNote: 'Opens your email with the course, dates and price already in it.',
+    ask: 'Ask about the next group',
+    askNote: 'Opens your email with a ready-made message.',
+    waitlist: 'Ask for a place in the next group',
     subject: (course: string) => `Enrolment: ${course}`,
-    body: (course: string) =>
-      `Hi ${site.trainer.split(' ')[0]},\n\nI'd like to enrol in "${course}".\n\nFull name:\nSchool or organisation:\nPhone (optional):\n\nThank you!`,
+    subjectAsk: (course: string) => `Next group: ${course}`,
+    subjectWaitlist: (course: string) => `Waitlist: ${course}`,
+    body: (lines: string[]) =>
+      `Hi ${site.trainer.split(' ')[0]},\n\nI'd like to enrol in the group below.\n\n${lines.join('\n')}\n\nFull name:\nSchool or organisation:\nWho pays (me, or my school or organisation):\nPhone (optional):\n\nThank you!`,
+    bodyFull: (course: string, dates: string) =>
+      `Hi ${site.trainer.split(' ')[0]},\n\nThe ${dates} group of "${course}" is full. I'd like a place in the next one.\n\nFull name:\nSchool or organisation:\n\nThank you!`,
+    bodyAsk: (course: string) =>
+      `Hi ${site.trainer.split(' ')[0]},\n\nI'm interested in "${course}". Please write to me when the next group's dates and price are set.\n\nFull name:\nSchool or organisation:\n\nThank you!`,
+    nextTitle: 'What happens next',
+    nextSteps: {
+      request: [
+        'You send the email. The course, dates and price are already in it; add your name.',
+        'I reply to confirm your place, with the payment details.',
+        `Before the first session you get the ${site.platform} link by email.`,
+      ],
+      pay: [
+        'You pay online by card.',
+        'I confirm your place by email.',
+        `Before the first session you get the ${site.platform} link by email.`,
+      ],
+      ask: [
+        'You send the email. It already says which course you want.',
+        "When the dates and price are set, I write to you.",
+        "You decide then. Nothing is booked or paid until you say yes.",
+      ],
+      full: [
+        'You send the email. It already says which course you want.',
+        "When the next group's dates are set, I write to you.",
+        "You decide then. Nothing is booked or paid until you say yes.",
+      ],
+    },
   },
   verify: {
     title: 'Check a certificate',
@@ -464,6 +560,17 @@ const EN: Dict = {
 }
 
 const dictionaries: Record<Locale, Dict> = { ro: RO, en: EN }
+
+/** Stops the build when a list has a different number of items in Romanian and English (FAQ, steps, facts…) */
+function checkLists(ro: unknown, en: unknown, path: string) {
+  if (Array.isArray(ro) && Array.isArray(en)) {
+    if (ro.length !== en.length) throw new Error(`dictionary.ts, ${path}: ${ro.length} items in Romanian but ${en.length} in English`)
+    ro.forEach((item, i) => checkLists(item, en[i], `${path}[${i}]`))
+  } else if (ro && en && typeof ro === 'object' && typeof en === 'object') {
+    for (const key of Object.keys(ro)) checkLists((ro as Record<string, unknown>)[key], (en as Record<string, unknown>)[key], path ? `${path}.${key}` : key)
+  }
+}
+if (typeof window === 'undefined') checkLists(RO, EN, '')
 
 export const getDictionary = (locale: Locale): Dict => dictionaries[locale]
 export type { Dict }
