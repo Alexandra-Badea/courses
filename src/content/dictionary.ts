@@ -197,7 +197,7 @@ const RO = {
     placesWhenSent: (left: number, total: number) => `${left} din ${total}`,
     placesWhenSentLabel: 'Locuri libere când am scris',
     pay: 'Rezervă-ți locul',
-    payNote: 'Plătești online, cu cardul. Îți confirm locul pe email.',
+    payNote: 'Se deschide pagina de plată cu cardul.',
     request: 'Trimite cererea de înscriere',
     requestNote: 'Se deschide emailul tău, cu cursul, datele și prețul deja scrise.',
     ask: 'Întreabă de următoarea grupă',
@@ -205,6 +205,7 @@ const RO = {
     waitlist: 'Cere un loc în grupa următoare',
     subject: (course: string) => `Înscriere: ${course}`,
     subjectAsk: (course: string) => `Următoarea grupă: ${course}`,
+    subjectWaitlist: (course: string) => `Listă de așteptare: ${course}`,
     body: (lines: string[]) =>
       `Bună, ${site.trainer.split(' ')[0]},\n\nAș vrea să mă înscriu în grupa de mai jos.\n\n${lines.join('\n')}\n\nNume și prenume:\nȘcoala sau organizația:\nCine plătește (eu, școala sau organizația):\nTelefon (opțional):\n\nMulțumesc!`,
     bodyFull: (course: string, dates: string) =>
@@ -476,7 +477,7 @@ const EN: Dict = {
     placesWhenSent: (left: number, total: number) => `${left} of ${total}`,
     placesWhenSentLabel: 'Places left when I wrote',
     pay: 'Book your place',
-    payNote: 'You pay online by card. I confirm your place by email.',
+    payNote: 'Opens the card payment page.',
     request: 'Send an enrolment request',
     requestNote: 'Opens your email with the course, dates and price already in it.',
     ask: 'Ask about the next group',
@@ -484,6 +485,7 @@ const EN: Dict = {
     waitlist: 'Ask for a place in the next group',
     subject: (course: string) => `Enrolment: ${course}`,
     subjectAsk: (course: string) => `Next group: ${course}`,
+    subjectWaitlist: (course: string) => `Waitlist: ${course}`,
     body: (lines: string[]) =>
       `Hi ${site.trainer.split(' ')[0]},\n\nI'd like to enrol in the group below.\n\n${lines.join('\n')}\n\nFull name:\nSchool or organisation:\nWho pays (me, or my school or organisation):\nPhone (optional):\n\nThank you!`,
     bodyFull: (course: string, dates: string) =>
@@ -558,6 +560,17 @@ const EN: Dict = {
 }
 
 const dictionaries: Record<Locale, Dict> = { ro: RO, en: EN }
+
+/** Stops the build when a list has a different number of items in Romanian and English (FAQ, steps, facts…) */
+function checkLists(ro: unknown, en: unknown, path: string) {
+  if (Array.isArray(ro) && Array.isArray(en)) {
+    if (ro.length !== en.length) throw new Error(`dictionary.ts, ${path}: ${ro.length} items in Romanian but ${en.length} in English`)
+    ro.forEach((item, i) => checkLists(item, en[i], `${path}[${i}]`))
+  } else if (ro && en && typeof ro === 'object' && typeof en === 'object') {
+    for (const key of Object.keys(ro)) checkLists((ro as Record<string, unknown>)[key], (en as Record<string, unknown>)[key], path ? `${path}.${key}` : key)
+  }
+}
+if (typeof window === 'undefined') checkLists(RO, EN, '')
 
 export const getDictionary = (locale: Locale): Dict => dictionaries[locale]
 export type { Dict }

@@ -14,17 +14,21 @@ Everything about dates, money and places is in `src/content/catalog.json`. For t
 
 Fill `nextGroup` and `price` together; the build stops with a message if a group has no price, a date is wrong, or there are more places left than places. The bottom of the file has an example.
 
-As people enrol, lower `placesLeft` and push. At `0` the group shows as full, and the button asks for a place in the next group instead. When the group has started, set `nextGroup` and `price` back to `null` (or to the next group).
+As people enrol, lower `placesLeft` and push. At `0` the group shows as full, and the button asks for a place in the next group instead.
+
+A group is on sale until the day before it starts (Romanian time). From its start date the site treats it as no group, even if nobody edits the file: the build drops it (and prints a warning), and the pages already online switch over in the visitor's browser until the next deploy. The home page then shows the next open group, if there is one. Afterwards, set `nextGroup` and `price` to the next group, or both to `null`.
+
+With a payment link, people can pay without you confirming first, so set the link's payment limit in Stripe to the number of places.
 
 What visitors then see, in both languages, from the same numbers:
 
 - **Home page:** under the headline, the soonest group with places left (course, start date, price, places left), and the same line on that course's note.
-- **Course page:** the dates, price and places at the top, and the enrol box with the course, dates, schedule, price, places left and hours before the button.
-- **The enrol button:** with a payment link, it goes to the payment. Without one, it opens an email to you that already has the course, dates, schedule, price and places in it, and asks for the person's name, school and who pays. Under it, three steps say what happens next.
+- **Course page:** the dates, price and places at the top, with a button down to the enrol box. The box has the price, places left, dates, schedule and hours before its button. On computers it stays in view while the programme scrolls; on short laptop screens the price and button stay visible and the steps scroll inside the box.
+- **The enrol button:** with a payment link, it goes to the payment. Without one, it opens an email to you that already has the course, dates, schedule, price and places in it, and asks for the person's name, school and who pays. Requests for a full group arrive with the subject "Listă de așteptare" / "Waitlist". Under the button, three steps say what happens next.
 
 While a course has no group (`null`), its page says the dates and price aren't set yet, and the button opens an email asking you to write when they are.
 
-Your name, email, platform and maximum group size are in `src/content/site.json`. The course texts are in `src/content/courses.ts`: titles, the skills printed on the certificate, and for each session what participants learn, the tools used and what they leave with, plus the course's tool list and what participants need, and every other text on the site is in `src/content/dictionary.ts`, Romanian first, English second. The build also stops if a list has a different number of items in Romanian and English.
+Your name, email, platform and maximum group size are in `src/content/site.json`. The course texts are in `src/content/courses.ts`: titles, the skills printed on the certificate, and for each session what participants learn, the tools used and what they leave with, plus the course's tool list and what participants need, and every other text on the site is in `src/content/dictionary.ts`, Romanian first, English second. The build also stops if a list has a different number of items in Romanian and English, in either file.
 
 ## The lesson story
 

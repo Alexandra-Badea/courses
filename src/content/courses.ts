@@ -1,6 +1,6 @@
 import catalog from './catalog.json'
 import site from './site.json'
-import type { Locale } from '@/lib/i18n'
+import { bucharestToday, type Locale } from '@/lib/i18n'
 
 type Text = Record<Locale, string>
 type List = Record<Locale, string[]>
@@ -942,6 +942,7 @@ function checkGroup(c: Omit<Course, keyof CourseText>) {
   }
   const g = c.nextGroup
   if (c.price && !(c.price.amount > 0 && /^[A-Z]{3}$/.test(c.price.currency))) fail('price needs an amount above 0 and a currency such as "RON" or "EUR"')
+  if (c.price && !g) fail('price is set but nextGroup is null: fill in both, or set both to null')
   if (!g) return
   if (!isDay(g.start) || !isDay(g.end)) fail('nextGroup.start and nextGroup.end must be real dates, written YYYY-MM-DD')
   if (g.end < g.start) fail('nextGroup.end is before nextGroup.start')
@@ -965,6 +966,13 @@ function checkLanguages(slug: string, text: CourseText) {
   }
 }
 
+/**
+ * A group is on sale until the day before it starts (Romanian time). From its start date, the site
+ * shows the course as having no group, the same as null in catalog.json. This runs at every build;
+ * components/before-start.tsx does the same in the browser, for the days until the next deploy.
+ */
+const today = bucharestToday()
+
 export const courses: Course[] = catalog.courses.map((c) => {
   const text = texts[c.slug]
   if (!text) throw new Error(`catalog.json lists "${c.slug}", but courses.ts has no text for it`)
@@ -974,6 +982,15 @@ export const courses: Course[] = catalog.courses.map((c) => {
   const numbers = c as Omit<Course, keyof CourseText>
   checkGroup(numbers)
   checkLanguages(c.slug, text)
+  if (numbers.nextGroup && numbers.nextGroup.start <= today) {
+    if (typeof window === 'undefined') {
+      console.warn(
+        `catalog.json, "${c.slug}": the group starting ${numbers.nextGroup.start} has started, so the site no longer offers it. ` +
+          'Set nextGroup and price to the next group, or both to null.',
+      )
+    }
+    return { ...numbers, nextGroup: null, price: null, paymentLink: null, ...text }
+  }
   return { ...numbers, ...text }
 })
 

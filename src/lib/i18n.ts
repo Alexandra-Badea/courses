@@ -24,6 +24,11 @@ export function switchLocalePath(pathname: string, to: Locale): string {
 
 const dateFormats: Record<Locale, string> = { ro: 'ro-RO', en: 'en-GB' }
 
+/** Today in Romania, as YYYY-MM-DD, whatever time zone the build machine or the visitor is in */
+export function bucharestToday(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+}
+
 /** "1 decembrie 2026" / "1 December 2026"; dates are YYYY-MM-DD and shown as calendar dates */
 export function formatDate(iso: string, locale: Locale): string {
   const [y, m, d] = iso.split('-').map(Number)

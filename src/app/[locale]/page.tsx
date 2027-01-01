@@ -12,7 +12,8 @@ import { LessonStory } from '@/components/lesson-story'
 import { SampleCheck } from '@/components/sample-check'
 import { storyFrames } from '@/content/story'
 import { formatDate, href, isLocale, type Locale } from '@/lib/i18n'
-import { getOffer, soonestOpen } from '@/lib/offer'
+import { getOffer, openGroups } from '@/lib/offer'
+import { BeforeStart } from '@/components/before-start'
 
 const tilt = (deg: number) => ({ '--tilt': `${deg}deg` }) as CSSProperties
 const tapeAt = (left: string, deg: number) => ({ left, '--tape-tilt': `${deg}deg` }) as CSSProperties
@@ -28,8 +29,34 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = getDictionary(locale)
   const sampleCourse = getCourse(sample.course)!
   const prompting = getCourse('prompting')
-  const soonest = soonestOpen(courses)
-  const soonestOffer = soonest && getOffer(soonest, locale)
+  // The soonest open group under the headline; if it starts before the next deploy, the one after it
+  const heroGroups = openGroups(courses)
+  const heroLine = (i: number): React.ReactNode => {
+    const c = heroGroups[i]
+    const offer = c && getOffer(c, locale)
+    if (!c || !offer) return null
+    return (
+      <BeforeStart start={c.nextGroup!.start} after={heroLine(i + 1)}>
+        <Link
+          href={href(locale, `courses/${c.slug}`)}
+          className="card mt-7 flex max-w-[34rem] items-center gap-4 px-5 py-4 shadow-[0_12px_28px_-22px_rgb(23_37_31/0.6)] transition-colors hover:border-ink/40"
+        >
+          <span aria-hidden="true" className="dot size-4 bg-bug" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm text-ink-soft">
+              {t.hero.next}: {offer.shortTitle}
+            </span>
+            <span className="font-semibold">
+              {t.courses.starts(offer.start)} · {offer.price} · {offer.placesShort}
+            </span>
+          </span>
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0">
+            <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Link>
+      </BeforeStart>
+    )
+  }
   const countFor = (a: Audience) => courses.filter((c) => c.audiences.includes(a)).length
   const filterKeys: FilterKey[] = ['all', 'everyone', 'teachers', 'youth']
   const filterOptions = filterKeys.map((key) => {
@@ -45,25 +72,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div>
             <h1 className="text-[3.05rem] sm:text-[4.6rem] lg:text-[5.1rem]">{t.hero.title}</h1>
             <p className="mt-5 max-w-[34rem] text-lg text-ink-soft sm:mt-7 sm:text-xl">{t.hero.lead}</p>
-            {soonest && soonestOffer && (
-              <Link
-                href={href(locale, `courses/${soonest.slug}`)}
-                className="card mt-7 flex max-w-[34rem] items-center gap-4 px-5 py-4 shadow-[0_12px_28px_-22px_rgb(23_37_31/0.6)] transition-colors hover:border-ink/40"
-              >
-                <span aria-hidden="true" className="dot size-4 bg-bug" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-ink-soft">
-                    {t.hero.next}: {soonestOffer.shortTitle}
-                  </span>
-                  <span className="font-semibold">
-                    {t.courses.starts(soonestOffer.start)} · {soonestOffer.price} · {soonestOffer.placesShort}
-                  </span>
-                </span>
-                <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0">
-                  <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
-            )}
+            {heroLine(0)}
             <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 sm:mt-9">
               <Link href={`${href(locale)}#courses`} className="btn btn-bug px-6 py-3.5 text-base">
                 {t.hero.primary}
@@ -176,12 +185,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                       </div>
                     </dl>
                     {offer && (
-                      <p className="mt-4 rounded-lg bg-white/70 px-3 py-2.5 text-sm">
-                        <span className="block text-ink/75">{t.enrol.nextGroup}</span>
-                        <span className="font-semibold">
-                          {t.courses.starts(offer.start)} · {offer.price} · {offer.placesShort}
-                        </span>
-                      </p>
+                      <BeforeStart start={c.nextGroup!.start}>
+                        <p className="mt-4 rounded-lg bg-white/70 px-3 py-2.5 text-sm">
+                          <span className="block text-ink/75">{t.enrol.nextGroup}</span>
+                          <span className="font-semibold">
+                            {t.courses.starts(offer.start)} · {offer.price} · {offer.placesShort}
+                          </span>
+                        </p>
+                      </BeforeStart>
                     )}
                     <div className="mt-auto pt-7">
                       <Link href={href(locale, `courses/${c.slug}`)} className="btn btn-ink w-full sm:w-auto" aria-label={`${t.courses.details}: ${c.title[locale]}`}>
@@ -276,7 +287,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </div>
           </div>
           <div className="min-w-0 space-y-6 self-start">
-            <SampleCheck locale={locale} code={sample.code} />
+            <SampleCheck locale={locale} code={sample.code} courseTitle={sampleCourse.title[locale]} />
             <aside className="rounded-2xl border-2 border-dashed border-ink/25 p-5 sm:p-8">
               <h3 className="text-xl font-bold">{t.certificate.notTitle}</h3>
               <p className="mt-3 text-ink-soft">{t.certificate.not}</p>

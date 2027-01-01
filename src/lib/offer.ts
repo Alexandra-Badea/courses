@@ -38,9 +38,9 @@ export function getOffer(course: Course, locale: Locale): Offer | null {
   }
 }
 
-/** The soonest group that still has places, for the line under the hero */
-export function soonestOpen(courses: Course[]): Course | undefined {
+/** Groups that still have places, soonest first: the hero shows the first one that hasn't started */
+export function openGroups(courses: Course[]): Course[] {
   return courses
     .filter((c) => c.nextGroup && c.price && c.nextGroup.placesLeft > 0)
-    .sort((a, b) => a.nextGroup!.start.localeCompare(b.nextGroup!.start))[0]
+    .sort((a, b) => a.nextGroup!.start.localeCompare(b.nextGroup!.start))
 }

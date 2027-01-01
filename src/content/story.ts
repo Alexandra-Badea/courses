@@ -15,14 +15,18 @@ export interface StoryFrame {
   text: Record<Locale, string>
 }
 
+const MIN_FRAMES = 3
 const MAX_FRAMES = 6
 
 function check(frames: unknown[]): StoryFrame[] {
-  if (frames.length > MAX_FRAMES) throw new Error(`story.json: ${frames.length} photos; keep it to ${MAX_FRAMES} at most`)
+  if (frames.length > MAX_FRAMES) throw new Error(`story.json: ${frames.length} pictures; keep it to ${MAX_FRAMES} at most`)
+  if (frames.length > 0 && frames.length < MIN_FRAMES) {
+    throw new Error(`story.json: ${frames.length} picture(s); the story needs at least ${MIN_FRAMES}, or none to hide it`)
+  }
   return frames.map((raw, i) => {
     const f = raw as Partial<StoryFrame>
     const fail = (problem: string) => {
-      throw new Error(`story.json, photo ${i + 1}: ${problem}`)
+      throw new Error(`story.json, picture ${i + 1}: ${problem}`)
     }
     if (typeof f.photo !== 'string' || !/^\/story\/[\w.-]+\.(jpe?g|webp|png|avif)$/i.test(f.photo)) {
       fail('"photo" must be a file in public/story/, written like "/story/1-screen.jpg"')

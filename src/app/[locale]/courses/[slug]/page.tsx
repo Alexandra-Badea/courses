@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -6,6 +6,7 @@ import site from '@/content/site.json'
 import { courses, getCourse, hoursLive, type Course, type NoteColour } from '@/content/courses'
 import { getDictionary } from '@/content/dictionary'
 import { Ladybug } from '@/components/ladybug'
+import { BeforeStart } from '@/components/before-start'
 import { href, isLocale, type Locale } from '@/lib/i18n'
 import { getOffer, shortTitle, type Offer } from '@/lib/offer'
 
@@ -52,12 +53,21 @@ export default async function CoursePage({ params }: { params: Params }) {
   const described = new Set(course.tools.map((tool) => tool.name))
   const offer = getOffer(course, locale)
 
-  const facts = [
+  const facts: { k: string; v: ReactNode }[] = [
     { k: t.course.facts.audience, v: course.audience[locale] },
     { k: t.course.facts.format, v: t.course.facts.formatValue(course.sessions, course.hoursPerSession) },
     { k: t.course.facts.practice, v: t.course.facts.practiceValue(course.hoursPractice) },
     // The next group's own size when there is one, otherwise the most any group takes
-    { k: t.course.facts.group, v: course.nextGroup ? t.course.facts.groupOf(course.nextGroup.places) : t.course.facts.groupValue },
+    {
+      k: t.course.facts.group,
+      v: course.nextGroup ? (
+        <BeforeStart start={course.nextGroup.start} after={t.course.facts.groupValue}>
+          {t.course.facts.groupOf(course.nextGroup.places)}
+        </BeforeStart>
+      ) : (
+        t.course.facts.groupValue
+      ),
+    },
     { k: t.course.facts.platform, v: site.platform },
   ]
 
@@ -87,25 +97,14 @@ export default async function CoursePage({ params }: { params: Params }) {
               </div>
             ))}
           </dl>
-          {/* On phones the enrol box is below the programme, so its essentials are repeated here */}
-          <div className="mt-8 flex flex-col gap-4 rounded-2xl bg-card/85 p-5 shadow-[0_10px_24px_-18px_rgb(23_37_31/0.6)] sm:flex-row sm:items-center sm:justify-between lg:hidden">
-            {offer ? (
-              <p>
-                <span className="block text-sm text-ink-soft">{t.enrol.nextGroup}</span>
-                <span className="font-semibold">
-                  {offer.dates} · {offer.price} · {offer.placesShort}
-                </span>
-              </p>
-            ) : (
-              <p className="text-ink-soft">{t.enrol.noGroupShort}</p>
-            )}
-            <a href="#enrol" className="btn btn-bug shrink-0">
-              {offer && !offer.full ? t.nav.enrol : t.enrol.jump}
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
-                <path d="M10 4v11m-4.5-4.5L10 15l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
-          </div>
+          {/* The dates, price and places at the top, with a jump to the enrol box, which on phones is below the whole programme */}
+          {offer && course.nextGroup ? (
+            <BeforeStart start={course.nextGroup.start} after={<OfferStrip offer={null} locale={locale} />}>
+              <OfferStrip offer={offer} locale={locale} />
+            </BeforeStart>
+          ) : (
+            <OfferStrip offer={null} locale={locale} />
+          )}
         </div>
       </section>
 
@@ -241,9 +240,39 @@ export default async function CoursePage({ params }: { params: Params }) {
           </div>
         </div>
 
-        <EnrolBox course={course} offer={offer} locale={locale} />
+        {offer && course.nextGroup ? (
+          <BeforeStart start={course.nextGroup.start} after={<EnrolBox course={course} offer={null} locale={locale} />}>
+            <EnrolBox course={course} offer={offer} locale={locale} />
+          </BeforeStart>
+        ) : (
+          <EnrolBox course={course} offer={null} locale={locale} />
+        )}
       </div>
     </>
+  )
+}
+
+function OfferStrip({ offer, locale }: { offer: Offer | null; locale: Locale }) {
+  const t = getDictionary(locale)
+  return (
+    <div className="mt-8 flex max-w-3xl flex-col gap-4 rounded-2xl bg-card/85 p-5 shadow-[0_10px_24px_-18px_rgb(23_37_31/0.6)] sm:flex-row sm:items-center sm:justify-between">
+      {offer ? (
+        <p>
+          <span className="block text-sm text-ink-soft">{t.enrol.nextGroup}</span>
+          <span className="font-semibold">
+            {offer.dates} · {offer.price} · {offer.placesShort}
+          </span>
+        </p>
+      ) : (
+        <p className="text-ink-soft">{t.enrol.noGroupShort}</p>
+      )}
+      <a href="#enrol" className="btn btn-bug shrink-0">
+        {offer && !offer.full ? t.nav.enrol : t.enrol.jump}
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
+          <path d="M10 4v11m-4.5-4.5L10 15l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </a>
+    </div>
   )
 }
 
@@ -262,7 +291,7 @@ function enrolAction(kind: Kind, course: Course, offer: Offer | null, locale: Lo
     case 'pay':
       return { href: course.paymentLink!, label: t.pay, note: t.payNote }
     case 'full':
-      return { href: mailto(t.subjectAsk(title), t.bodyFull(title, offer.dates)), label: t.waitlist, note: t.askNote }
+      return { href: mailto(t.subjectWaitlist(title), t.bodyFull(title, offer.dates)), label: t.waitlist, note: t.askNote }
     case 'request':
       return {
         href: mailto(
@@ -294,46 +323,48 @@ function EnrolBox({ course, offer, locale }: { course: Course; offer: Offer | nu
   const action = enrolAction(kind, course, offer, locale)
 
   const rows = [
-    { k: t.enrol.course, v: shortTitle(course, locale) },
     ...(offer
       ? [
+          { k: t.enrol.price, v: offer.price, big: true, half: true },
+          { k: t.enrol.places, v: offer.places, half: true },
           { k: t.enrol.nextGroup, v: offer.dates },
           { k: t.enrol.schedule, v: offer.schedule },
-          { k: t.enrol.price, v: offer.price, big: true },
-          { k: t.enrol.places, v: offer.places },
         ]
       : []),
     { k: t.verify.hours, v: t.verify.hoursValue(hoursLive(course), course.hoursPractice) },
   ]
 
   return (
+    // On computers the box stays in view beside the programme. On short screens it's capped at the
+    // screen's height: the price and button stay visible, and the steps scroll inside the card.
     <aside id="enrol" aria-labelledby="enrol-title" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
       <div className="relative">
         <Ladybug className="absolute -top-6 right-5 z-10 size-12 rotate-[20deg] drop-shadow-[0_2px_2px_rgb(23_37_31/0.3)]" />
-        <div className="card overflow-hidden shadow-[0_18px_40px_-28px_rgb(23_37_31/0.5)]">
+        <div className="card overflow-hidden shadow-[0_18px_40px_-28px_rgb(23_37_31/0.5)] lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain">
           <div className={`px-6 py-4 ${noteBg[course.colour]}`}>
             <h2 id="enrol-title" className="text-2xl">
               {t.enrol.title}
             </h2>
+            <p className="mt-1 text-sm font-semibold text-ink/75">{shortTitle(course, locale)}</p>
           </div>
           {!offer && <p className="border-b border-line px-6 pt-5 pb-4">{t.enrol.noGroup}</p>}
-          <dl className="space-y-3.5 px-6 py-5">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-6 py-5">
             {rows.map((r) => (
-              <div key={r.k}>
+              <div key={r.k} className={'half' in r ? '' : 'col-span-2'}>
                 <dt className="text-sm text-ink-soft">{r.k}</dt>
-                <dd className={`mt-0.5 font-semibold ${r.big ? 'font-display text-2xl' : ''}`}>{r.v}</dd>
+                <dd className={`mt-0.5 font-semibold ${'big' in r ? 'font-display text-2xl leading-tight' : 'leading-snug'}`}>{r.v}</dd>
               </div>
             ))}
           </dl>
-          <div className="border-t border-line px-6 py-5">
+          <div className="border-t border-line px-6 py-4">
             <a href={action.href} className={`btn w-full ${kind === 'full' ? 'btn-ink' : 'btn-bug'}`} rel={kind === 'pay' ? 'noopener noreferrer' : undefined}>
               {action.label}
             </a>
-            <p className="mt-3 text-sm text-ink-soft">{action.note}</p>
+            <p className="mt-2.5 text-sm text-ink-soft">{action.note}</p>
           </div>
-          <div className="border-t border-line bg-paper px-6 py-5">
+          <div className="border-t border-line bg-paper px-6 py-4">
             <h3 className="text-lg font-bold">{t.enrol.nextTitle}</h3>
-            <ol className="mt-3 space-y-3 text-[15px]">
+            <ol className="mt-2.5 space-y-2.5 text-[15px] leading-snug">
               {t.enrol.nextSteps[kind].map((step, i) => (
                 <li key={step} className="flex gap-3">
                   <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold ${noteBg[course.colour]}`}>
